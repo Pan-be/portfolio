@@ -156,8 +156,62 @@
                             turnstileId = turnstile.render(turnstileBox, params);
                         }
 
+                        // Per-field errors: CF7's own tips are not shown in this modal, so the handler
+                        // returns invalid_fields and each problem is written under its field.
+                        const isPl = (document.documentElement.lang || '').toLowerCase().startsWith('pl');
+                        const tr = (pl, en) => isPl ? pl : en;
+
+                        function fieldMessage(name, control, fallback) {
+                            const value = (control.value || '').trim();
+                            switch (name) {
+                                case 'radio-155':
+                                    return tr('Wybierz pakiet.', 'Choose a plan.');
+                                case 'your-email':
+                                    return value === '' ?
+                                        tr('Wpisz adres e-mail.', 'Enter your email address.') :
+                                        tr('Wpisz poprawny adres e-mail, np. imie@domena.pl.',
+                                            'Enter a valid email address, e.g. name@domain.com.');
+                                case 'your-tel':
+                                    return value === '' ?
+                                        tr('Wpisz numer telefonu.', 'Enter your phone number.') :
+                                        tr(`Numer telefonu: ${control.minLength}-${control.maxLength} znaków, tylko cyfry, spacje, myślniki lub +.`,
+                                            `Phone number: ${control.minLength}-${control.maxLength} characters, only digits, spaces, dashes or +.`);
+                                case 'your-message':
+                                    return value === '' ?
+                                        tr('Napisz kilka słów o projekcie.', 'Write a few words about your project.') :
+                                        tr(`Wiadomość musi mieć co najmniej ${control.minLength} znaków.`,
+                                            `The message must be at least ${control.minLength} characters.`);
+                                default:
+                                    return fallback;
+                            }
+                        }
+
+                        function clearFieldErrors(form) {
+                            form.querySelectorAll('.field-error').forEach(el => el.remove());
+                            form.querySelectorAll('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
+                        }
+
+                        function showFieldErrors(form, invalidFields) {
+                            let first = null;
+                            (invalidFields || []).forEach(item => {
+                                const wrap = form.querySelector('[data-name="' + item.field + '"]');
+                                const control = form.elements[item.field];
+                                if (!wrap || !control) return;
+                                const inputs = control instanceof RadioNodeList ? Array.from(control) : [control];
+                                const error = document.createElement('span');
+                                error.className = 'field-error';
+                                error.setAttribute('role', 'alert');
+                                error.textContent = fieldMessage(item.field, inputs[0].type === 'radio' ? control : inputs[0], item.message);
+                                wrap.insertAdjacentElement('afterend', error);
+                                inputs.forEach(el => el.setAttribute('aria-invalid', 'true'));
+                                if (!first) first = inputs[0];
+                            });
+                            if (first) first.focus();
+                        }
+
                         oldForm.addEventListener('submit', function(e) {
                             e.preventDefault();
+                            clearFieldErrors(this);
                             const formData = new FormData(this);
 
                             // Dodaj wszystkie dane CF7
@@ -223,6 +277,7 @@
                                         responseText.className =
                                             'wpcf7-validation-errors';
                                         responseText.style.display = "block";
+                                        showFieldErrors(this, data.data && data.data.invalid_fields);
                                     }
                                 })
                                 .catch(error => {

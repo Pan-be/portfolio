@@ -1406,6 +1406,18 @@ footer .bottom__nav-item a:hover {
   border-radius: 8px;
   cursor: pointer;
 }
+.wpcf7-form .field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: left;
+  color: #ff8f8f;
+}
+.wpcf7-form input:not([type=radio])[aria-invalid=true],
+.wpcf7-form textarea[aria-invalid=true] {
+  border-bottom-color: #ff8f8f;
+}
 
 #comments {
   display: grid;
