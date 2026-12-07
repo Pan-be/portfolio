@@ -40,5 +40,6 @@ plugins (name + version) differ between the two, so a half-done update also bloc
 
 | Date | What | Staging | Production |
 |---|---|---|---|
+| 2026-12-07 | Second round: core 7.1.5 (staging; prod already had it from Hostinger), ACF 6.8.12 (security), CF7 6.2.6, SVG Support 2.6.4. Backups: staging `~/backups/pan-be-staging-2026-12-07-before-updates.sql`, prod `prod-20261207-before-updates.sql.gz`. Checked on staging: PL/EN/pricing/blog/login 200, no PHP messages, log quiet; prod commands run by Konrad from script files (a pasted block had merged two lines on the first backup try, 0-byte file, nothing changed). PHP still differs: staging 8.5.12, prod 8.5.13 (hosting) | core 7.1.5, all identical | core 7.1.5, all identical |
 | 2026-11-10 | First round (security fixes): core 7.1.4 on staging; ACF 6.8.11, CF7 6.2.5, Polylang 3.9.2, SG Optimizer 7.8.6, SVG Support 2.6.3, WPvivid 0.9.140 on both. Backups: staging `~/backups/pan-be-staging-2026-11-10-before-updates.sql`, prod `prod-20261110-before-updates.sql.gz`. Checked: pages 200 without PHP messages, PL/EN, CF7 validation, error log quiet | core 7.1.4, all identical | core 7.1.4, all identical |
 | 2026-11-10 | Baseline. Two Factor 0.17.0 added (2FA). Waiting: core 7.1.4 (staging only), ACF 6.8.11, CF7 6.2.4.1, Polylang 3.9.2, SG Optimizer 7.8.6, SVG Support 2.6.3, WPvivid 0.9.140 | core 7.1.3 | core 7.1.4 |
