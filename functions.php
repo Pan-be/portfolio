@@ -399,9 +399,16 @@ function custom_cf7_ajax_submit()
         ]);
     } else {
         // Pass CF7's real status (validation_failed, spam, mail_failed, ...): they share one generic message.
+        // submit() returns invalid_fields as field => [reason, idref]; the modal wants a list of
+        // field + message, to show each problem under its own field.
+        $invalid_fields = [];
+        foreach (($result['invalid_fields'] ?? []) as $field => $info) {
+            $invalid_fields[] = ['field' => $field, 'message' => $info['reason'] ?? ''];
+        }
         wp_send_json_error([
             'status' => $result['status'],
-            'message' => $result['message']
+            'message' => $result['message'],
+            'invalid_fields' => $invalid_fields
         ]);
     }
 
